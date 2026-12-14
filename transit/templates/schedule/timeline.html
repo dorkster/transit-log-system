@@ -100,6 +100,18 @@
     ajax_loader.extra_data["month"] = {{date.month}};
     ajax_loader.extra_data["day"] = {{date.day}};
 
+    // Preserve the horizontal scroll position of the timeline across Ajax refreshes
+    var last_scroll_left = 0;
+    document.getElementById("schedule-timeline").addEventListener("scroll", function(e) {
+        if (e.target.scrollWidth > e.target.clientWidth)
+            last_scroll_left = e.target.scrollLeft;
+    }, true);
+    new MutationObserver(function() {
+        var scroller = document.querySelector("#schedule-timeline > div");
+        if (scroller)
+            scroller.scrollLeft = last_scroll_left;
+    }).observe(document.getElementById("schedule-timeline"), {childList: true});
+
     // Fetch the initial data and repeat every 10 seconds
     ajax_loader.run();
     ajax_loader.start(10000);
